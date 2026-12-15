@@ -108,55 +108,70 @@ export default function PatientPage() {
 
   const isUnlocked = Boolean(guard && (guard.verified || doctorOverride));
 
+  const loadTeachBackQuestions = React.useCallback(
+    async (signal?: AbortSignal) => {
+      if (!fieldsOriginal) return;
+      const fieldsKey = JSON.stringify(fieldsOriginal);
+      setLoadingQuestions(true);
+      try {
+        const res = await fetch("/api/teachback/questions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fields: fieldsOriginal }),
+          signal,
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "Failed to load questions");
+        }
+        if (Array.isArray(data.questions)) {
+          fetchedForRef.current = fieldsKey;
+          setTeachBackQuestions(data.questions);
+        }
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+        showToast(
+          "error",
+          err instanceof Error
+            ? err.message
+            : "Could not load teach-back questions."
+        );
+      } finally {
+        if (!signal?.aborted) {
+          setLoadingQuestions(false);
+        }
+      }
+    },
+    [fieldsOriginal, setTeachBackQuestions]
+  );
+
   useEffect(() => {
     if (!isUnlocked || !fieldsOriginal || teachBackQuestions.length > 0) {
+      setLoadingQuestions(false);
       return;
     }
 
     const fieldsKey = JSON.stringify(fieldsOriginal);
     if (fetchedForRef.current === fieldsKey) {
+      setLoadingQuestions(false);
       return;
     }
 
-    let cancelled = false;
-    setLoadingQuestions(true);
-
-    fetch("/api/teachback/questions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fields: fieldsOriginal }),
-    })
-      .then(async (res) => {
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error || "Failed to load questions");
-        }
-        return data;
-      })
-      .then((data) => {
-        if (!cancelled && Array.isArray(data.questions)) {
-          fetchedForRef.current = fieldsKey;
-          setTeachBackQuestions(data.questions);
-        }
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          showToast(
-            "error",
-            err instanceof Error
-              ? err.message
-              : "Could not load teach-back questions."
-          );
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setLoadingQuestions(false);
-      });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    loadTeachBackQuestions(controller.signal);
 
     return () => {
-      cancelled = true;
+      clearTimeout(timer);
+      controller.abort();
+      setLoadingQuestions(false);
     };
-  }, [isUnlocked, fieldsOriginal, teachBackQuestions.length, setTeachBackQuestions]);
+  }, [
+    isUnlocked,
+    fieldsOriginal,
+    teachBackQuestions.length,
+    loadTeachBackQuestions,
+  ]);
 
   const handleListen = () => {
     const res = speakMalayalam(malayalamText);
@@ -734,10 +749,22 @@ export default function PatientPage() {
             </span>
           </div>
         ) : teachBackQuestions.length === 0 ? (
-          <p className="py-4 text-sm text-slate-600 font-malayalam">
-            ഈ നിർദ്ദേശത്തിൽ ഡോസേജ്/സമയ ചോദ്യങ്ങൾ ഒന്നും ഇല്ല. • No dosage or
-            timing fields in this instruction to quiz.
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3 py-4">
+            <p className="text-sm text-slate-600 font-malayalam">
+              ഈ നിർദ്ദേശത്തിൽ ഡോസേജ്/സമയ ചോദ്യങ്ങൾ ഒന്നും ഇല്ല. • No dosage or
+              timing fields in this instruction to quiz.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                fetchedForRef.current = "";
+                loadTeachBackQuestions();
+              }}
+              className="inline-flex min-h-[40px] items-center rounded-xl border border-teal-200 bg-teal-50 px-3.5 py-1.5 text-xs font-semibold text-teal-900 hover:bg-teal-100"
+            >
+              Retry Questions
+            </button>
+          </div>
         ) : (
           <div className="space-y-6">
             {teachBackQuestions.map((q, qIdx) => {
