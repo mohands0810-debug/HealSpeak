@@ -35,7 +35,7 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-teal-100 bg-white/95 backdrop-blur transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900/95 print:hidden">
+    <header className="sticky top-0 z-40 border-b border-teal-100 bg-white/95 backdrop-blur transition-colors duration-200 dark:border-neutral-800 dark:bg-black/95 print:hidden">
       {/* Mandatory synthetic data banner */}
       <div
         role="status"
@@ -83,8 +83,8 @@ export function Navbar() {
                   href={href}
                   className={`inline-flex min-h-[44px] items-center gap-1 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-teal-600 sm:gap-1.5 sm:px-3.5 sm:text-sm ${
                     active
-                      ? "bg-teal-700 text-white shadow-sm"
-                      : "text-slate-700 hover:bg-teal-50 hover:text-teal-800 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-teal-300"
+                      ? "bg-teal-700 text-white shadow-sm dark:bg-white dark:text-black"
+                      : "text-slate-700 hover:bg-teal-50 hover:text-teal-800 dark:text-neutral-200 dark:hover:bg-neutral-900 dark:hover:text-white"
                   }`}
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
@@ -99,7 +99,7 @@ export function Navbar() {
             onClick={toggleTheme}
             aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
             title={dark ? "Light mode" : "Dark mode"}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 transition-all duration-150 hover:bg-teal-50 hover:text-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-600 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300 dark:hover:bg-slate-700"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 transition-all duration-150 hover:bg-teal-50 hover:text-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:hover:bg-neutral-800"
           >
             {dark ? (
               <Sun className="h-4 w-4" aria-hidden="true" />
