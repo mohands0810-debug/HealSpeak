@@ -2,6 +2,7 @@
 
 export interface SpeechRecognitionResultItem {
   transcript: string;
+  confidence?: number;
 }
 
 export interface SpeechRecognitionResultLike {

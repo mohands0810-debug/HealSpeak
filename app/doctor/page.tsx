@@ -75,6 +75,7 @@ export default function DoctorPage() {
     currentStep,
     teachBackQuestions,
     teachBackResults,
+    lowConfidenceCount,
     emergencyAlert,
     setSourceLang,
     setRawInput,
@@ -211,13 +212,13 @@ export default function DoctorPage() {
   const allUnderstood = allTeachBackDone && issues.length === 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white sm:text-3xl">
             Doctor Console
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-slate-600 dark:text-slate-300">
             Enter or dictate instructions in English or Kannada. HealSpeak
             verifies Malayalam meaning before the patient sees it.
           </p>
@@ -595,15 +596,23 @@ export default function DoctorPage() {
             className="rounded-2xl border border-teal-100 bg-white p-5 shadow-sm sm:p-6"
           >
             <div className="flex items-center justify-between gap-2 pb-3">
-              <h2 className="text-lg font-bold text-slate-900">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                 Clarification Needed
               </h2>
-              {allUnderstood && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-900">
-                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                  Understanding verified
-                </span>
-              )}
+              <div className="flex items-center gap-2">
+                {lowConfidenceCount > 0 && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">
+                    <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                    Noisy voice ({lowConfidenceCount})
+                  </span>
+                )}
+                {allUnderstood && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-900">
+                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                    Understanding verified
+                  </span>
+                )}
+              </div>
             </div>
 
             {teachBackResults.length === 0 ? (

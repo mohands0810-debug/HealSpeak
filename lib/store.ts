@@ -40,6 +40,10 @@ export interface HealSpeakState {
   teachBackQuestions: TeachBackQuestion[];
   teachBackResults: TeachBackResult[];
 
+  // Noise & confidence tracking
+  lastVoiceConfidence: number | null;
+  lowConfidenceCount: number;
+
   // Emergency state
   emergencyAlert: EmergencyAlert | null;
 
@@ -60,6 +64,7 @@ export interface HealSpeakState {
   setDoctorOverride: (override: boolean) => void;
   setTeachBackQuestions: (questions: TeachBackQuestion[]) => void;
   recordTeachBackResult: (result: TeachBackResult) => void;
+  recordVoiceConfidence: (confidence: number) => void;
   setEmergencyAlert: (alert: EmergencyAlert | null) => void;
   setCurrentStep: (step: PipelineStep) => void;
   resetSession: () => void;
@@ -86,6 +91,8 @@ type SyncPayload = Partial<
     | "currentStep"
     | "teachBackQuestions"
     | "teachBackResults"
+    | "lastVoiceConfidence"
+    | "lowConfidenceCount"
     | "emergencyAlert"
   >
 >;
@@ -124,6 +131,8 @@ function broadcastState(state: HealSpeakState) {
     currentStep: state.currentStep,
     teachBackQuestions: state.teachBackQuestions,
     teachBackResults: state.teachBackResults,
+    lastVoiceConfidence: state.lastVoiceConfidence,
+    lowConfidenceCount: state.lowConfidenceCount,
     emergencyAlert: state.emergencyAlert,
   };
   ch.postMessage(snapshot);
@@ -146,6 +155,8 @@ const initialState = {
   currentStep: "idle" as PipelineStep,
   teachBackQuestions: [] as TeachBackQuestion[],
   teachBackResults: [] as TeachBackResult[],
+  lastVoiceConfidence: null as number | null,
+  lowConfidenceCount: 0,
   emergencyAlert: null as EmergencyAlert | null,
 };
 
@@ -209,6 +220,14 @@ export const useHealSpeakStore = create<HealSpeakState>((set, get) => {
           currentStep: "teachback",
         };
       }),
+    recordVoiceConfidence: (confidence) =>
+      updateAndSync((state) => ({
+        lastVoiceConfidence: confidence,
+        lowConfidenceCount:
+          confidence < 0.6
+            ? state.lowConfidenceCount + 1
+            : state.lowConfidenceCount,
+      })),
     setEmergencyAlert: (emergencyAlert) => updateAndSync({ emergencyAlert }),
     setCurrentStep: (currentStep) => updateAndSync({ currentStep }),
     resetSession: () => updateAndSync(initialState),

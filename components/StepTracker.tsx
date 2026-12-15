@@ -26,7 +26,7 @@ export function StepTracker({ currentStep }: { currentStep: PipelineStep }) {
 
   return (
     <nav aria-label="Verification progress" className="w-full overflow-x-auto">
-      <ol className="flex min-w-[480px] items-center justify-between gap-2 rounded-2xl border border-teal-100 bg-white px-4 py-3 shadow-sm">
+      <ol className="flex min-w-[480px] items-center justify-between gap-2 rounded-2xl border border-teal-100 bg-white px-4 py-3 shadow-sm transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900">
         {STEPS.map((step, idx) => {
           const isDone = activeIdx > idx;
           const isCurrent = activeIdx === idx;

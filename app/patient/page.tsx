@@ -12,6 +12,7 @@ import {
   MicOff,
   Moon,
   Pill,
+  Printer,
   Send,
   ShieldAlert,
   Sparkles,
@@ -81,10 +82,12 @@ export default function PatientPage() {
     doctorOverride,
     teachBackQuestions,
     teachBackResults,
+    lastVoiceConfidence,
     emergencyAlert,
     setPatientComplaint,
     setTeachBackQuestions,
     recordTeachBackResult,
+    recordVoiceConfidence,
     setEmergencyAlert,
   } = useHealSpeakStore();
 
@@ -242,8 +245,23 @@ export default function PatientPage() {
     recognitionRef.current = recognition;
     setActiveVoiceQ(question.id);
     recognition.onresult = async (event) => {
-      const transcriptMl = event.results[0]?.[0]?.transcript ?? "";
-      if (!transcriptMl) return;
+      const item = event.results[0]?.[0];
+      const transcriptMl = item?.transcript ?? "";
+      const rawConf =
+        typeof item?.confidence === "number" && item.confidence > 0
+          ? item.confidence
+          : transcriptMl
+          ? 0.85
+          : 0.2;
+      recordVoiceConfidence(rawConf);
+
+      if (!transcriptMl || rawConf < 0.6) {
+        showToast(
+          "error",
+          "ദയവായി വീണ്ടും പറയുക (ശബ്ദം വ്യക്തമല്ല) • Please repeat (noisy/low confidence) — or tap an option below."
+        );
+        return;
+      }
 
       // Scan emergency keywords BEFORE any LLM call
       const emergency = scanEmergencyKeywords(transcriptMl);
@@ -451,11 +469,28 @@ export default function PatientPage() {
     recognitionRef.current = recognition;
     setIntakeListening(true);
     recognition.onresult = (event) => {
-      const transcript = event.results[0]?.[0]?.transcript ?? "";
-      if (transcript) {
-        setIntakeText(intakeText ? `${intakeText} ${transcript}` : transcript);
-        showToast("success", "Malayalam voice captured.");
+      const item = event.results[0]?.[0];
+      const transcript = item?.transcript ?? "";
+      const rawConf =
+        typeof item?.confidence === "number" && item.confidence > 0
+          ? item.confidence
+          : transcript
+          ? 0.85
+          : 0.2;
+      recordVoiceConfidence(rawConf);
+
+      if (!transcript || rawConf < 0.6) {
+        showToast(
+          "error",
+          "ദയവായി വീണ്ടും പറയുക (ശബ്ദം വ്യക്തമല്ല) • Please repeat — low voice confidence."
+        );
+        return;
       }
+      setIntakeText(intakeText ? `${intakeText} ${transcript}` : transcript);
+      showToast(
+        "success",
+        `Malayalam voice captured (${Math.round(rawConf * 100)}% confidence).`
+      );
     };
     recognition.onerror = (event) => {
       setIntakeListening(false);
@@ -639,33 +674,63 @@ export default function PatientPage() {
     teachBackResults.every((r) => r.status === "understood");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       {emergencyBanner}
       {intakeSection}
+
+      {/* Noise & Voice Confidence Indicator */}
+      {lastVoiceConfidence !== null && (
+        <div
+          role="status"
+          className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-sm font-semibold transition-all duration-200 ${
+            lastVoiceConfidence < 0.6
+              ? "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
+              : "border-teal-200 bg-teal-50 text-teal-900 dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-200"
+          }`}
+        >
+          <span className="font-malayalam">
+            {lastVoiceConfidence < 0.6
+              ? "ശബ്ദം വ്യക്തമല്ല — ദയവായി വീണ്ടും പറയുക അല്ലെങ്കിൽ താഴെ ടാപ്പ് ചെയ്യുക • Low voice clarity — please repeat or tap an option below"
+              : "ശബ്ദം വ്യക്തമാണ് • Clear voice input"}
+          </span>
+          <span className="rounded-full bg-white px-3 py-0.5 text-xs font-bold text-slate-800 border border-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:border-slate-700">
+            Confidence: {Math.round(lastVoiceConfidence * 100)}%
+          </span>
+        </div>
+      )}
 
       {/* Big Malayalam Care Card */}
       <section
         aria-label="Malayalam Care Card"
-        className="rounded-3xl border border-teal-200 bg-white p-6 shadow-sm sm:p-8"
+        className="rounded-3xl border border-teal-200 bg-white p-6 shadow-sm transition-colors duration-200 dark:border-slate-700 dark:bg-slate-900 sm:p-8"
       >
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-teal-100">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-teal-100 dark:border-slate-800">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-teal-700">
+            <span className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
               നിങ്ങളുടെ മരുന്ന് നിർദ്ദേശം • Your Care Card
             </span>
-            <h1 className="text-2xl font-bold text-slate-900 font-malayalam">
+            <h1 className="text-2xl font-bold text-slate-900 font-malayalam dark:text-white">
               മരുന്ന് കഴിക്കേണ്ട വിധം
             </h1>
           </div>
 
-          <button
-            type="button"
-            onClick={handleListen}
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-teal-700 px-5 py-3 text-base font-semibold text-white shadow-sm hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-600"
-          >
-            <Volume2 className="h-5 w-5" aria-hidden="true" />
-            <span>Listen (കേൾക്കുക)</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/care-card"
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm font-semibold text-teal-900 transition-all duration-150 hover:-translate-y-0.5 hover:bg-teal-100 focus:outline-none focus:ring-2 focus:ring-teal-600 dark:border-teal-800 dark:bg-teal-950 dark:text-teal-200"
+            >
+              <Printer className="h-4 w-4" aria-hidden="true" />
+              <span>Print / Share</span>
+            </Link>
+            <button
+              type="button"
+              onClick={handleListen}
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-teal-700 px-5 py-3 text-base font-semibold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-600"
+            >
+              <Volume2 className="h-5 w-5" aria-hidden="true" />
+              <span>Listen (കേൾക്കുക)</span>
+            </button>
+          </div>
         </div>
 
         {voiceFallbackNotice && (
