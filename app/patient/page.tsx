@@ -482,9 +482,11 @@ export default function PatientPage() {
 
       if (data.emergency?.detected) {
         setEmergencyAlert(data.emergency);
+        setIntakeText("");
         showToast("error", "URGENT: Emergency symptom detected. Doctor alerted!");
       } else {
         setPatientComplaint(data.malayalamText, data.englishSummary);
+        setIntakeText("");
         showToast("success", "Problem sent to Doctor Console.");
       }
     } catch (err) {

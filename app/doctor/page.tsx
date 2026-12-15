@@ -87,6 +87,7 @@ export default function DoctorPage() {
   const [loading, setLoading] = useState(false);
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const [lastSubmittedInput, setLastSubmittedInput] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
@@ -147,8 +148,9 @@ export default function DoctorPage() {
     recognition.start();
   };
 
-  const runPipeline = async (injectError = false) => {
-    if (!rawInput.trim()) {
+  const runPipeline = async (injectError = false, overrideText?: string) => {
+    const textToProcess = (overrideText ?? rawInput).trim();
+    if (!textToProcess) {
       setErrorMsg("Please enter or dictate a clinical instruction first.");
       return;
     }
@@ -161,7 +163,7 @@ export default function DoctorPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          text: rawInput.trim(),
+          text: textToProcess,
           sourceLang,
           injectError,
         }),
@@ -173,7 +175,9 @@ export default function DoctorPage() {
       }
 
       const parsed = ProcessInstructionResponseSchema.parse(data);
+      setLastSubmittedInput(textToProcess);
       setPipelineResult(parsed);
+      setRawInput("");
 
       if (parsed.guard.verified) {
         showToast(
@@ -515,7 +519,7 @@ export default function DoctorPage() {
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    onClick={() => runPipeline(false)}
+                    onClick={() => runPipeline(false, lastSubmittedInput)}
                     className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-red-900 border border-red-300 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-600"
                   >
                     <RefreshCw className="h-4 w-4" aria-hidden="true" />
