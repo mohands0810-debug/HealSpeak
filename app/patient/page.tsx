@@ -109,16 +109,15 @@ export default function PatientPage() {
   const isUnlocked = Boolean(guard && (guard.verified || doctorOverride));
 
   useEffect(() => {
-    if (
-      !isUnlocked ||
-      !fieldsOriginal ||
-      teachBackQuestions.length > 0 ||
-      fetchedForRef.current === malayalamText
-    ) {
+    if (!isUnlocked || !fieldsOriginal || teachBackQuestions.length > 0) {
       return;
     }
 
-    fetchedForRef.current = malayalamText;
+    const fieldsKey = JSON.stringify(fieldsOriginal);
+    if (fetchedForRef.current === fieldsKey) {
+      return;
+    }
+
     let cancelled = false;
     setLoadingQuestions(true);
 
@@ -136,6 +135,7 @@ export default function PatientPage() {
       })
       .then((data) => {
         if (!cancelled && Array.isArray(data.questions)) {
+          fetchedForRef.current = fieldsKey;
           setTeachBackQuestions(data.questions);
         }
       })
@@ -156,7 +156,7 @@ export default function PatientPage() {
     return () => {
       cancelled = true;
     };
-  }, [isUnlocked, fieldsOriginal, malayalamText, teachBackQuestions.length, setTeachBackQuestions]);
+  }, [isUnlocked, fieldsOriginal, teachBackQuestions.length, setTeachBackQuestions]);
 
   const handleListen = () => {
     const res = speakMalayalam(malayalamText);
