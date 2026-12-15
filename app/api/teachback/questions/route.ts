@@ -91,6 +91,22 @@ function buildTimingOptions(fields: InstructionFields): TeachBackOption[] {
   });
 }
 
+function buildFrequencyOptions(fields: InstructionFields): TeachBackOption[] {
+  const freq = fields.frequency_per_day ?? 2;
+  const candidates = Array.from(new Set([freq, 1, 2, 3])).slice(0, 3);
+  if (!candidates.includes(freq)) {
+    candidates[0] = freq;
+  }
+
+  return candidates.map((f, idx) => ({
+    id: `freq-${idx}`,
+    labelEn: `${f}x / day`,
+    labelMl: `ദിവസത്തിൽ ${f} തവണ`,
+    icon: "sun",
+    isCorrect: f === freq,
+  }));
+}
+
 function buildDurationOptions(fields: InstructionFields): TeachBackOption[] {
   const days = fields.duration_days ?? 5;
   const candidates = Array.from(new Set([days, 3, 5, 7])).slice(0, 3);
@@ -117,26 +133,44 @@ export async function POST(req: Request) {
       field: string;
       textEn: string;
       options: TeachBackOption[];
-    }> = [
-      {
+    }> = [];
+
+    if (fields.dose_amount !== null) {
+      baseQuestions.push({
         id: "dose",
         field: "dose",
         textEn: "How many tablets/units should you take each time?",
         options: buildDoseOptions(fields),
-      },
-      {
+      });
+    }
+    if (fields.timing !== null) {
+      baseQuestions.push({
         id: "timing",
         field: "timing",
         textEn: "When should you take this medicine?",
         options: buildTimingOptions(fields),
-      },
-      {
+      });
+    }
+    if (fields.duration_days !== null) {
+      baseQuestions.push({
         id: "duration",
         field: "duration",
         textEn: "For how many days should you take this medicine?",
         options: buildDurationOptions(fields),
-      },
-    ];
+      });
+    }
+    if (fields.frequency_per_day !== null && baseQuestions.length < 3) {
+      baseQuestions.push({
+        id: "frequency",
+        field: "frequency",
+        textEn: "How many times a day should you take this medicine?",
+        options: buildFrequencyOptions(fields),
+      });
+    }
+
+    if (baseQuestions.length === 0) {
+      return NextResponse.json({ questions: [] });
+    }
 
     let mlMap: Record<string, string> = { ...MOCK_TEACHBACK_QUESTIONS_ML };
 

@@ -42,6 +42,36 @@ function OptionIcon({ icon }: { icon: string }) {
   return <Utensils className="h-6 w-6 text-teal-700" aria-hidden="true" />;
 }
 
+const TIMING_ML_MAP: Record<string, string> = {
+  before_meals: "ഭക്ഷണത്തിന് മുമ്പ്",
+  after_meals: "ഭക്ഷണത്തിന് ശേഷം",
+  with_meals: "ഭക്ഷണത്തോടൊപ്പം",
+  empty_stomach: "വെറും വയറ്റിൽ",
+  bedtime: "ഉറങ്ങുന്നതിന് മുമ്പ്",
+  any: "എപ്പോൾ വേണമെങ്കിലും",
+};
+
+const UNIT_ML_MAP: Record<string, string> = {
+  tablet: "ഗുളിക",
+  tablets: "ഗുളിക",
+  capsule: "ക്യാപ്സ്യൂൾ",
+  capsules: "ക്യാപ്സ്യൂൾ",
+  ml: "മില്ലി",
+  mg: "മില്ലിഗ്രാം",
+  drop: "തുള്ളി",
+  drops: "തുള്ളി",
+  puff: "പഫ്",
+  tsp: "ടീസ്പൂൺ",
+};
+
+const NEGATION_ML_MAP: Record<string, string> = {
+  no_alcohol: "മദ്യം ഒഴിവാക്കുക",
+  do_not_crush: "ഗുളിക പൊടിക്കരുത്",
+  do_not_drive: "വാഹനം ഓടിക്കരുത്",
+  avoid_driving: "വാഹനം ഓടിക്കരുത്",
+  do_not_skip: "മരുന്ന് മുടക്കരുത്",
+};
+
 export default function PatientPage() {
   const {
     patientComplaintMl,
@@ -63,6 +93,7 @@ export default function PatientPage() {
   const [intakeLoading, setIntakeLoading] = useState(false);
   const [intakeListening, setIntakeListening] = useState(false);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const fetchedForRef = useRef<string>("");
   const [loadingQuestions, setLoadingQuestions] = useState(false);
   const [voiceFallbackNotice, setVoiceFallbackNotice] = useState<string | null>(
     null
@@ -78,10 +109,16 @@ export default function PatientPage() {
   const isUnlocked = Boolean(guard && (guard.verified || doctorOverride));
 
   useEffect(() => {
-    if (!isUnlocked || !fieldsOriginal || teachBackQuestions.length > 0) {
+    if (
+      !isUnlocked ||
+      !fieldsOriginal ||
+      teachBackQuestions.length > 0 ||
+      fetchedForRef.current === malayalamText
+    ) {
       return;
     }
 
+    fetchedForRef.current = malayalamText;
     let cancelled = false;
     setLoadingQuestions(true);
 
@@ -119,7 +156,7 @@ export default function PatientPage() {
     return () => {
       cancelled = true;
     };
-  }, [isUnlocked, fieldsOriginal, teachBackQuestions.length, setTeachBackQuestions]);
+  }, [isUnlocked, fieldsOriginal, malayalamText, teachBackQuestions.length, setTeachBackQuestions]);
 
   const handleListen = () => {
     const res = speakMalayalam(malayalamText);
@@ -564,10 +601,23 @@ export default function PatientPage() {
               <span className="mt-2 text-xs font-semibold text-slate-500">
                 അളവ് • Dose
               </span>
-              <span className="mt-0.5 text-base font-bold text-slate-900">
-                {fieldsOriginal.dose_amount ?? "—"}{" "}
-                {fieldsOriginal.dose_unit ?? ""}
-              </span>
+              {fieldsOriginal.dose_amount !== null ? (
+                <>
+                  <span className="mt-0.5 text-base font-bold text-slate-900 font-malayalam">
+                    {fieldsOriginal.dose_amount}{" "}
+                    {UNIT_ML_MAP[(fieldsOriginal.dose_unit ?? "tablet").toLowerCase()] ??
+                      fieldsOriginal.dose_unit ??
+                      ""}
+                  </span>
+                  <span className="text-xs text-slate-600">
+                    {fieldsOriginal.dose_amount} {fieldsOriginal.dose_unit ?? ""}
+                  </span>
+                </>
+              ) : (
+                <span className="mt-0.5 text-sm font-semibold text-slate-500 font-malayalam">
+                  പ്രത്യേക അളവില്ല • Not specified
+                </span>
+              )}
             </div>
 
             <div className="flex flex-col items-center rounded-2xl border border-teal-100 bg-teal-50/40 p-4 text-center">
@@ -578,11 +628,18 @@ export default function PatientPage() {
               <span className="mt-2 text-xs font-semibold text-slate-500">
                 ദിവസത്തിൽ • Frequency
               </span>
-              <span className="mt-0.5 text-base font-bold text-slate-900">
-                {fieldsOriginal.frequency_per_day
-                  ? `${fieldsOriginal.frequency_per_day}x / day`
-                  : "—"}
-              </span>
+              {fieldsOriginal.frequency_per_day ? (
+                <>
+                  <span className="mt-0.5 text-base font-bold text-slate-900 font-malayalam">
+                    ദിവസത്തിൽ {fieldsOriginal.frequency_per_day} തവണ
+                  </span>
+                  <span className="text-xs text-slate-600">
+                    {fieldsOriginal.frequency_per_day}x / day
+                  </span>
+                </>
+              ) : (
+                <span className="mt-0.5 text-base font-bold text-slate-500">—</span>
+              )}
             </div>
 
             <div className="flex flex-col items-center rounded-2xl border border-teal-100 bg-teal-50/40 p-4 text-center">
@@ -590,11 +647,19 @@ export default function PatientPage() {
               <span className="mt-2 text-xs font-semibold text-slate-500">
                 സമയം • Timing
               </span>
-              <span className="mt-0.5 text-base font-bold text-slate-900">
-                {fieldsOriginal.timing
-                  ? fieldsOriginal.timing.replace(/_/g, " ")
-                  : "—"}
-              </span>
+              {fieldsOriginal.timing ? (
+                <>
+                  <span className="mt-0.5 text-base font-bold text-slate-900 font-malayalam">
+                    {TIMING_ML_MAP[fieldsOriginal.timing] ??
+                      fieldsOriginal.timing.replace(/_/g, " ")}
+                  </span>
+                  <span className="text-xs text-slate-600">
+                    {fieldsOriginal.timing.replace(/_/g, " ")}
+                  </span>
+                </>
+              ) : (
+                <span className="mt-0.5 text-base font-bold text-slate-500">—</span>
+              )}
             </div>
 
             <div className="flex flex-col items-center rounded-2xl border border-teal-100 bg-teal-50/40 p-4 text-center">
@@ -602,11 +667,18 @@ export default function PatientPage() {
               <span className="mt-2 text-xs font-semibold text-slate-500">
                 ദിവസങ്ങൾ • Duration
               </span>
-              <span className="mt-0.5 text-base font-bold text-slate-900">
-                {fieldsOriginal.duration_days
-                  ? `${fieldsOriginal.duration_days} days`
-                  : "—"}
-              </span>
+              {fieldsOriginal.duration_days ? (
+                <>
+                  <span className="mt-0.5 text-base font-bold text-slate-900 font-malayalam">
+                    {fieldsOriginal.duration_days} ദിവസം
+                  </span>
+                  <span className="text-xs text-slate-600">
+                    {fieldsOriginal.duration_days} days
+                  </span>
+                </>
+              ) : (
+                <span className="mt-0.5 text-base font-bold text-slate-500">—</span>
+              )}
             </div>
           </div>
         )}
@@ -620,9 +692,11 @@ export default function PatientPage() {
             {fieldsOriginal.negations.map((neg) => (
               <span
                 key={neg}
-                className="rounded-full bg-white px-3 py-1 text-xs font-bold text-red-800 border border-red-200"
+                className="rounded-full bg-white px-3 py-1 text-xs font-bold text-red-800 border border-red-200 font-malayalam"
               >
-                {neg.replace(/_/g, " ")}
+                {NEGATION_ML_MAP[neg]
+                  ? `${NEGATION_ML_MAP[neg]} • ${neg.replace(/_/g, " ")}`
+                  : neg.replace(/_/g, " ")}
               </span>
             ))}
           </div>
@@ -639,8 +713,9 @@ export default function PatientPage() {
             <h2 className="text-xl font-bold text-slate-900 font-malayalam">
               മനസ്സിലായോ എന്ന് പരിശോധിക്കാം • Quick Understanding Check
             </h2>
-            <p className="text-sm text-slate-600">
-              Tap the matching card or answer using your Malayalam voice.
+            <p className="text-sm text-slate-600 font-malayalam">
+              ശരിയായ കാർഡ് ടാപ്പ് ചെയ്യുക അല്ലെങ്കിൽ മലയാളത്തിൽ പറയുക. • Tap the
+              matching card or answer using your Malayalam voice.
             </p>
           </div>
           {allUnderstood && (
@@ -654,8 +729,15 @@ export default function PatientPage() {
         {loadingQuestions ? (
           <div className="flex items-center gap-2 py-6 text-slate-600">
             <Loader2 className="h-5 w-5 animate-spin text-teal-700" aria-hidden="true" />
-            <span>Preparing teach-back questions...</span>
+            <span className="font-malayalam">
+              ചോദ്യങ്ങൾ തയ്യാറാക്കുന്നു... • Preparing teach-back questions...
+            </span>
           </div>
+        ) : teachBackQuestions.length === 0 ? (
+          <p className="py-4 text-sm text-slate-600 font-malayalam">
+            ഈ നിർദ്ദേശത്തിൽ ഡോസേജ്/സമയ ചോദ്യങ്ങൾ ഒന്നും ഇല്ല. • No dosage or
+            timing fields in this instruction to quiz.
+          </p>
         ) : (
           <div className="space-y-6">
             {teachBackQuestions.map((q, qIdx) => {

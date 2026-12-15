@@ -40,6 +40,7 @@ export const MOCK_BACK_TRANSLATION_DEMO_ERROR =
 // Malayalam fixture text must be verified by a native speaker
 export const MOCK_TEACHBACK_QUESTIONS_ML: Record<string, string> = {
   dose: "ഒരു സമയം എത്ര ഗുളികയാണ് കഴിക്കേണ്ടത്?",
+  frequency: "ദിവസത്തിൽ എത്ര തവണ ഈ മരുന്ന് കഴിക്കണം?",
   timing: "എപ്പോഴാണ് ഈ മരുന്ന് കഴിക്കേണ്ടത്?",
   duration: "എത്ര ദിവസത്തേക്കാണ് ഈ മരുന്ന് കഴിക്കേണ്ടത്?",
 };
