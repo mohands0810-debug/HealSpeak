@@ -11,8 +11,9 @@ Return ONLY valid JSON matching this exact schema:
   "warnings": string[]
 }
 Rules:
-- negations must be normalized lowercase snake_case strings (e.g. "no_alcohol", "do_not_crush", "avoid_driving").
-- Convert word numbers like "one", "twice", "five" to numeric values (1, 2, 5).
+- ALL extracted string values (including drug and dose_unit) MUST be normalized into standard English (e.g. "tablet", "capsule", "ml", "mg", "drop", "paracetamol"), even when the source instruction is in Kannada.
+- negations must be normalized lowercase snake_case English strings (e.g. "no_alcohol", "do_not_crush", "avoid_driving").
+- Convert word numbers like "one", "twice", "five" (and Kannada equivalents like "ಒಂದು", "ಎರಡು") to numeric values (1, 2, 5).
 - If a field is not mentioned, set it to null (or [] for arrays).
 - Do NOT invent fields that are not stated.`;
 

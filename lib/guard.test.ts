@@ -27,6 +27,23 @@ test("passes when all critical fields match", () => {
   );
 });
 
+test("normalizes Kannada dose units to match English back-translation", () => {
+  const knOrig: InstructionFields = {
+    ...baseFields,
+    dose_unit: "ಮಾತ್ರೆ",
+  };
+  const enBack: InstructionFields = {
+    ...baseFields,
+    dose_unit: "tablet",
+  };
+  const result = runCriticalWordGuard(knOrig, enBack);
+  assert.equal(result.verified, true);
+  assert.equal(
+    result.fields.find((f) => f.field === "dose")?.status,
+    "match"
+  );
+});
+
 test("fails when dose amount mismatches", () => {
   const back: InstructionFields = {
     ...baseFields,

@@ -8,11 +8,27 @@ import type {
 function normalizeUnit(unit: string | null): string | null {
   if (!unit) return null;
   const u = unit.trim().toLowerCase();
-  if (u === "tablets" || u === "tab" || u === "tabs") return "tablet";
-  if (u === "capsules" || u === "cap" || u === "caps") return "capsule";
-  if (u === "drops" || u === "drop") return "drop";
+  if (
+    u === "tablets" ||
+    u === "tab" ||
+    u === "tabs" ||
+    u === "ಮಾತ್ರೆ" ||
+    u === "ಮಾತ್ರೆಗಳು" ||
+    u === "ಗುಳಿಗೆ" ||
+    u === "ತಗೊಂದು"
+  ) {
+    return "tablet";
+  }
+  if (u === "capsules" || u === "cap" || u === "caps" || u === "ಕ್ಯಾಪ್ಸೂಲ್") {
+    return "capsule";
+  }
+  if (u === "drops" || u === "drop" || u === "ಹನಿ" || u === "ಹನಿಗಳು") {
+    return "drop";
+  }
   if (u === "puffs" || u === "puff") return "puff";
-  if (u === "spoons" || u === "spoon" || u === "tsp") return "tsp";
+  if (u === "spoons" || u === "spoon" || u === "tsp" || u === "ಚಮಚ") {
+    return "tsp";
+  }
   return u;
 }
 
