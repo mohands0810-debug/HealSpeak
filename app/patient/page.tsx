@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertOctagon,
-  ArrowRight,
   Ban,
   Calendar,
   CheckCircle2,
@@ -570,18 +569,9 @@ export default function PatientPage() {
       </form>
 
       {patientComplaintEn && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-          <div>
-            <span className="font-bold">Sent to Doctor:</span>{" "}
-            <span>{patientComplaintEn}</span>
-          </div>
-          <Link
-            href="/doctor"
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-teal-800"
-          >
-            <span>Go to Doctor Console</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
+        <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+          <span className="font-bold">ഡോക്ടർക്ക് അയച്ചു • Sent to Doctor:</span>{" "}
+          <span>{patientComplaintEn}</span>
         </div>
       )}
     </section>
@@ -601,13 +591,6 @@ export default function PatientPage() {
             ഇവിടെ വരും. • Once the doctor verifies the instruction on the Doctor
             tab, your Malayalam Care Card and Teach-Back will appear here.
           </p>
-          <Link
-            href="/doctor"
-            className="mt-4 inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-5 py-2.5 text-sm font-semibold text-teal-900 hover:bg-teal-100"
-          >
-            <span>Open Doctor Console</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
         </div>
         {emergencySection}
         <Toast toast={toast} onDismiss={() => setToast(null)} />
