@@ -207,11 +207,11 @@ export default function PatientPage() {
     });
 
     if (option.isCorrect) {
-      showToast("success", "ശരിയാണ്! (Correct!)");
+      showToast("success", "ശരിയാണ്! • Correct!");
     } else {
       showToast(
         "error",
-        "Doctor notified: answer differs from prescription."
+        "ഡോക്ടറെ അറിയിച്ചിട്ടുണ്ട്: ഉത്തരം നിർദ്ദേശവുമായി പൊരുത്തപ്പെടുന്നില്ല. • Doctor notified: answer differs from prescription."
       );
     }
   };
@@ -306,18 +306,124 @@ export default function PatientPage() {
     recognition.start();
   };
 
+  const triggerEmergencyScan = (rawText: string) => {
+    const alert = scanEmergencyKeywords(rawText);
+    if (alert.detected) {
+      setEmergencyAlert(alert);
+      showToast(
+        "error",
+        "അടിയന്തര ലക്ഷണം കണ്ടെത്തി! ഡോക്ടറെ അറിയിച്ചിട്ടുണ്ട്. • URGENT: Emergency symptom detected. Doctor alerted!"
+      );
+    } else {
+      showToast(
+        "info",
+        "അടിയന്തര ലക്ഷണങ്ങൾ ഒന്നും കണ്ടെത്തിയില്ല. • No emergency keywords detected in your message."
+      );
+    }
+  };
+
   const handleSymptomSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!symptomInput.trim()) return;
-    const alert = scanEmergencyKeywords(symptomInput);
-    if (alert.detected) {
-      setEmergencyAlert(alert);
-      showToast("error", "URGENT: Emergency symptom detected. Doctor alerted!");
-    } else {
-      showToast("info", "No emergency keywords detected in your message.");
-    }
+    triggerEmergencyScan(symptomInput);
     setSymptomInput("");
   };
+
+  const EMERGENCY_QUICK_CHIPS = [
+    { ml: "നെഞ്ചുവേദന", en: "Chest pain", keyword: "നെഞ്ചുവേദന" },
+    { ml: "ശ്വാസം മുട്ടൽ", en: "Breathlessness", keyword: "ശ്വാസം മുട്ടൽ" },
+    { ml: "ബോധക്ഷയം", en: "Fainting", keyword: "ബോധക്ഷയം" },
+    { ml: "കഠിനമായ രക്തസ്രാവം", en: "Severe bleeding", keyword: "കഠിനമായ രക്തസ്രാവം" },
+  ];
+
+  const speakText = (text: string) => {
+    const res = speakMalayalam(text);
+    if (!res.supported) {
+      setVoiceFallbackNotice(
+        "ഈ ഉപകരണത്തിൽ ശബ്ദം ലഭ്യമല്ല — വായിച്ചു മനസ്സിലാക്കുക. • Audio playback is not supported in this browser."
+      );
+    } else if (!res.hasMalayalamVoice) {
+      setVoiceFallbackNotice(
+        "മലയാളം ശബ്ദം ഈ ഉപകരണത്തിൽ ലഭ്യമല്ല — എഴുതിയത് വായിക്കുക. • No Malayalam (ml-IN) speech voice found on this device — showing text-only."
+      );
+    } else {
+      setVoiceFallbackNotice(null);
+    }
+  };
+
+  const emergencyBanner = emergencyAlert?.detected ? (
+    <div
+      role="alert"
+      className="rounded-2xl border-2 border-red-600 bg-red-50 p-5 shadow-sm"
+    >
+      <div className="flex items-start gap-3">
+        <AlertOctagon
+          className="h-7 w-7 shrink-0 text-red-700"
+          aria-hidden="true"
+        />
+        <div>
+          <h2 className="text-lg font-bold text-red-900 font-malayalam">
+            അടിയന്തര സഹായം — ഡോക്ടറെ അറിയിച്ചിട്ടുണ്ട് • Urgent Symptom Alert Sent to Doctor
+          </h2>
+          <p className="mt-1 text-sm text-red-800 font-malayalam">
+            കണ്ടെത്തിയ ലക്ഷണങ്ങൾ • Detected urgent terms:{" "}
+            <strong>{emergencyAlert.matchedTerms.join(", ")}</strong>. ദയവായി
+            ഉടൻ ഡോക്ടറുടെ സഹായം തേടുക. • Please seek immediate clinical
+            attention.
+          </p>
+        </div>
+      </div>
+    </div>
+  ) : null;
+
+  const emergencySection = (
+    <section
+      aria-label="Urgent symptom check"
+      className="rounded-2xl border border-red-200 bg-white p-5 shadow-sm sm:p-6"
+    >
+      <h2 className="text-base font-bold text-slate-900 font-malayalam">
+        അടിയന്തര ലക്ഷണങ്ങൾ അറിയിക്കുക • Report Urgent Symptoms (Emergency Keyword Guard)
+      </h2>
+      <p className="mt-1 text-xs text-slate-600 font-malayalam">
+        താഴെ പറയുന്ന ലക്ഷണങ്ങളിൽ ഒന്ന് ടാപ്പ് ചെയ്യുക അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യുക —
+        ഡോക്ടർക്ക് ഉടൻ അടിയന്തര മുന്നറിയിപ്പ് ലഭിക്കും. • Tap a symptom below or
+        type your own to alert the doctor immediately.
+      </p>
+
+      <div className="mt-3 flex flex-wrap gap-2">
+        {EMERGENCY_QUICK_CHIPS.map((chip) => (
+          <button
+            key={chip.keyword}
+            type="button"
+            onClick={() => triggerEmergencyScan(chip.keyword)}
+            className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-bold text-red-900 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-600 font-malayalam"
+          >
+            <AlertOctagon className="h-4 w-4 text-red-700 shrink-0" aria-hidden="true" />
+            <span>
+              {chip.ml} • {chip.en}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <form onSubmit={handleSymptomSubmit} className="mt-3 flex flex-wrap gap-2">
+        <input
+          type="text"
+          value={symptomInput}
+          onChange={(e) => setSymptomInput(e.target.value)}
+          placeholder="മലയാളത്തിലോ ഇംഗ്ലീഷിലോ ടൈപ്പ് ചെയ്യുക • Type symptom..."
+          aria-label="Urgent symptom input"
+          className="min-h-[48px] flex-1 rounded-xl border border-slate-300 px-3.5 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600"
+        />
+        <button
+          type="submit"
+          className="min-h-[48px] rounded-xl bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-red-600"
+        >
+          അറിയിക്കുക • Check Symptom
+        </button>
+      </form>
+    </section>
+  );
 
   const handleIntakeVoice = async () => {
     if (intakeListening && recognitionRef.current) {
@@ -482,15 +588,16 @@ export default function PatientPage() {
   if (!guard) {
     return (
       <div className="space-y-6">
+        {emergencyBanner}
         {intakeSection}
         <div className="rounded-3xl border border-teal-100 bg-white p-8 text-center shadow-sm">
-          <h2 className="text-xl font-bold text-slate-900">
-            Waiting for Doctor&apos;s Care Card
+          <h2 className="text-xl font-bold text-slate-900 font-malayalam">
+            ഡോക്ടറുടെ നിർദ്ദേശത്തിനായി കാത്തിരിക്കുന്നു • Waiting for Doctor&apos;s Care Card
           </h2>
-          <p className="mt-2 text-sm text-slate-600">
-            Once the doctor enters and verifies the clinical instruction on the
-            Doctor tab, your Malayalam Care Card and Teach-Back will appear
-            here automatically.
+          <p className="mt-2 text-sm text-slate-600 font-malayalam">
+            ഡോക്ടർ നിർദ്ദേശം നൽകി പരിശോധിച്ച ശേഷം നിങ്ങളുടെ മലയാളം കെയർ കാർഡ്
+            ഇവിടെ വരും. • Once the doctor verifies the instruction on the Doctor
+            tab, your Malayalam Care Card and Teach-Back will appear here.
           </p>
           <Link
             href="/doctor"
@@ -500,6 +607,7 @@ export default function PatientPage() {
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
+        {emergencySection}
         <Toast toast={toast} onDismiss={() => setToast(null)} />
       </div>
     );
@@ -508,6 +616,7 @@ export default function PatientPage() {
   if (!isUnlocked) {
     return (
       <div className="space-y-6">
+        {emergencyBanner}
         {intakeSection}
         <div
           role="alert"
@@ -517,12 +626,13 @@ export default function PatientPage() {
             className="mx-auto h-12 w-12 text-red-700"
             aria-hidden="true"
           />
-          <h2 className="mt-3 text-2xl font-bold text-red-900">
-            Unverified - doctor review needed
+          <h2 className="mt-3 text-2xl font-bold text-red-900 font-malayalam">
+            പരിശോധന പൂർത്തിയായിട്ടില്ല • Unverified - doctor review needed
           </h2>
-          <p className="mt-2 text-base text-red-800">
-            This care card is blocked because the Critical-Word Guard detected a
-            translation mismatch. Please ask the doctor to review or re-translate.
+          <p className="mt-2 text-base text-red-800 font-malayalam">
+            തർജ്ജമയിൽ വ്യത്യാസം കണ്ടെത്തിയതിനാൽ ഈ കാർഡ് തടഞ്ഞിരിക്കുന്നു. • This
+            care card is blocked because the Critical-Word Guard detected a
+            translation mismatch.
           </p>
           <Link
             href="/doctor"
@@ -531,6 +641,7 @@ export default function PatientPage() {
             Return to Doctor Console
           </Link>
         </div>
+        {emergencySection}
         <Toast toast={toast} onDismiss={() => setToast(null)} />
       </div>
     );
@@ -544,31 +655,8 @@ export default function PatientPage() {
 
   return (
     <div className="space-y-6">
+      {emergencyBanner}
       {intakeSection}
-      {/* Emergency Red Alert Banner */}
-      {emergencyAlert?.detected && (
-        <div
-          role="alert"
-          className="rounded-2xl border-2 border-red-600 bg-red-50 p-5 shadow-sm"
-        >
-          <div className="flex items-start gap-3">
-            <AlertOctagon
-              className="h-7 w-7 shrink-0 text-red-700"
-              aria-hidden="true"
-            />
-            <div>
-              <h2 className="text-lg font-bold text-red-900">
-                അടിയന്തര സഹായം — Urgent Symptom Alert Sent to Doctor
-              </h2>
-              <p className="text-sm text-red-800">
-                Detected urgent terms:{" "}
-                <strong>{emergencyAlert.matchedTerms.join(", ")}</strong>.
-                Please seek immediate clinical attention.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Big Malayalam Care Card */}
       <section
@@ -779,7 +867,7 @@ export default function PatientPage() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <span className="text-xs font-bold uppercase text-teal-700">
-                        Question {qIdx + 1}
+                        ചോദ്യം {qIdx + 1} • Question {qIdx + 1}
                       </span>
                       <h3 className="mt-1 text-lg font-bold text-slate-900 font-malayalam">
                         {q.textMl}
@@ -787,57 +875,105 @@ export default function PatientPage() {
                       <p className="text-sm text-slate-500">{q.textEn}</p>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => handleVoiceAnswer(q)}
-                      className={`inline-flex min-h-[48px] items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-600 ${
-                        activeVoiceQ === q.id
-                          ? "border-red-300 bg-red-50 text-red-800"
-                          : "border-teal-200 bg-white text-teal-900 hover:bg-teal-50"
-                      }`}
-                    >
-                      {activeVoiceQ === q.id ? (
-                        <MicOff className="h-4 w-4 text-red-600" aria-hidden="true" />
-                      ) : (
-                        <Mic className="h-4 w-4 text-teal-700" aria-hidden="true" />
-                      )}
-                      <span>
-                        {activeVoiceQ === q.id ? "Listening..." : "Answer by Voice"}
-                      </span>
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => speakText(q.textMl)}
+                        aria-label={`Read question ${qIdx + 1} aloud in Malayalam`}
+                        className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3.5 py-2 text-sm font-semibold text-teal-900 hover:bg-teal-100 focus:outline-none focus:ring-2 focus:ring-teal-600"
+                      >
+                        <Volume2 className="h-4 w-4 text-teal-700" aria-hidden="true" />
+                        <span>കേൾക്കുക • Listen</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleVoiceAnswer(q)}
+                        className={`inline-flex min-h-[48px] items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-600 ${
+                          activeVoiceQ === q.id
+                            ? "border-red-300 bg-red-50 text-red-800"
+                            : "border-teal-200 bg-white text-teal-900 hover:bg-teal-50"
+                        }`}
+                      >
+                        {activeVoiceQ === q.id ? (
+                          <MicOff className="h-4 w-4 text-red-600" aria-hidden="true" />
+                        ) : (
+                          <Mic className="h-4 w-4 text-teal-700" aria-hidden="true" />
+                        )}
+                        <span>
+                          {activeVoiceQ === q.id
+                            ? "കേൾക്കുന്നു... • Listening..."
+                            : "പറയുക • Answer by Voice"}
+                        </span>
+                      </button>
+                    </div>
                   </div>
 
                   <div className="mt-4 grid gap-3 sm:grid-cols-3">
                     {q.options.map((opt) => (
-                      <button
+                      <div
                         key={opt.id}
-                        type="button"
-                        onClick={() => handleTapOption(q, opt)}
-                        className="flex min-h-[64px] items-center gap-3 rounded-2xl border-2 border-teal-100 bg-white p-4 text-left transition-all hover:border-teal-500 hover:bg-teal-50/40 focus:outline-none focus:ring-2 focus:ring-teal-600"
+                        className="flex min-h-[64px] items-stretch overflow-hidden rounded-2xl border-2 border-teal-100 bg-white transition-all hover:border-teal-500"
                       >
-                        <OptionIcon icon={opt.icon} />
-                        <div>
-                          <span className="block text-base font-bold text-slate-900 font-malayalam">
-                            {opt.labelMl}
-                          </span>
-                          <span className="block text-xs font-medium text-slate-600">
-                            {opt.labelEn}
-                          </span>
-                        </div>
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => handleTapOption(q, opt)}
+                          className="flex flex-1 items-center gap-3 p-3.5 text-left hover:bg-teal-50/40 focus:outline-none focus:ring-2 focus:ring-teal-600"
+                        >
+                          <OptionIcon icon={opt.icon} />
+                          <div>
+                            <span className="block text-base font-bold text-slate-900 font-malayalam">
+                              {opt.labelMl}
+                            </span>
+                            <span className="block text-xs font-medium text-slate-600">
+                              {opt.labelEn}
+                            </span>
+                          </div>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => speakText(opt.labelMl)}
+                          aria-label={`Read choice ${opt.labelEn} aloud`}
+                          title="കേൾക്കുക • Listen"
+                          className="flex min-w-[48px] items-center justify-center border-l border-teal-100 bg-teal-50/50 px-3 text-teal-800 hover:bg-teal-100 focus:outline-none focus:ring-2 focus:ring-teal-600"
+                        >
+                          <Volume2 className="h-5 w-5" aria-hidden="true" />
+                        </button>
+                      </div>
                     ))}
                   </div>
 
                   {recorded && (
                     <div
-                      className={`mt-3 rounded-xl px-3.5 py-2 text-sm font-semibold ${
+                      className={`mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold ${
                         recorded.status === "understood"
                           ? "bg-emerald-50 text-emerald-900 border border-emerald-200"
                           : "bg-red-50 text-red-900 border border-red-200"
                       }`}
                     >
-                      Recorded ({recorded.source}): {recorded.understood} —{" "}
-                      <span className="uppercase">{recorded.status}</span>
+                      <span className="font-malayalam">
+                        {recorded.status === "understood"
+                          ? "ശരിയാണ് (UNDERSTOOD)"
+                          : recorded.status === "mismatch"
+                          ? "പൊരുത്തക്കേട് — ഡോക്ടറെ അറിയിച്ചിട്ടുണ്ട് (MISMATCH)"
+                          : "വ്യക്തമല്ല — ഡോക്ടറെ അറിയിച്ചിട്ടുണ്ട് (UNCERTAIN)"}
+                        : {recorded.understood}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          speakText(
+                            recorded.status === "understood"
+                              ? `ശരിയാണ്. ${recorded.understood}`
+                              : `പൊരുത്തക്കേട്. ഡോക്ടറെ അറിയിച്ചിട്ടുണ്ട്. ${recorded.understood}`
+                          )
+                        }
+                        aria-label="Read recorded answer aloud"
+                        className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-white/80 px-2.5 py-1 text-xs font-semibold text-slate-800 border border-slate-200 hover:bg-white"
+                      >
+                        <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>കേൾക്കുക • Listen</span>
+                      </button>
                     </div>
                   )}
                 </div>
@@ -847,36 +983,7 @@ export default function PatientPage() {
         )}
       </section>
 
-      {/* Urgent Symptom Check (Deterministic Emergency Layer) */}
-      <section
-        aria-label="Urgent symptom check"
-        className="rounded-2xl border border-red-100 bg-white p-5 shadow-sm"
-      >
-        <h2 className="text-base font-bold text-slate-900">
-          Report Urgent Symptoms (Emergency Keyword Guard)
-        </h2>
-        <p className="mt-1 text-xs text-slate-600">
-          Any urgent symptom (e.g., &ldquo;chest pain&rdquo;,
-          &ldquo;നെഞ്ചുവേദന&rdquo;, &ldquo;breathlessness&rdquo;) is scanned
-          deterministically before any AI call and escalates immediately.
-        </p>
-        <form onSubmit={handleSymptomSubmit} className="mt-3 flex gap-2">
-          <input
-            type="text"
-            value={symptomInput}
-            onChange={(e) => setSymptomInput(e.target.value)}
-            placeholder="Type symptom in Malayalam, Kannada, or English..."
-            aria-label="Urgent symptom input"
-            className="min-h-[48px] flex-1 rounded-xl border border-slate-300 px-3.5 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600"
-          />
-          <button
-            type="submit"
-            className="min-h-[48px] rounded-xl bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-red-600"
-          >
-            Check Symptom
-          </button>
-        </form>
-      </section>
+      {emergencySection}
 
       <Toast toast={toast} onDismiss={() => setToast(null)} />
     </div>
