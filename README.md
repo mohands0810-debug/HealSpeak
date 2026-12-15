@@ -1,53 +1,144 @@
-# HealSpeak
+<div align="center">
 
-> **"Beyond Translation. Towards Verified Understanding."**  
-> *"Others translate. HealSpeak verifies meaning and measures understanding."*
+# 🩺 HealSpeak
 
-HealSpeak is a Clinical Communication Integrity System built for cross-language clinical consultations where a doctor communicates in **English** or **Kannada** and the patient only understands **Malayalam**.
+### *Beyond Translation. Towards Verified Understanding.*
 
-> **Disclaimer:** Synthetic demo data - not medical advice. Session memory only (no database, no `localStorage`, no stored patient data).
+> **"Others translate. HealSpeak verifies meaning and measures understanding."**
 
-## Tech Stack
-- **Next.js App Router** (TypeScript) + **Tailwind CSS** + **lucide-react**
-- **Zod** for all API schemas and LLM JSON validation
-- **Zustand** + **BroadcastChannel** for real-time cross-tab session sync (no DB)
-- **LLM Adapter** (`lib/llm.ts`): Gemini (`@google/genai`, default) or Anthropic (`@anthropic-ai/sdk`) via `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, and `MOCK_MODE`
-- **Web Speech API**: `SpeechRecognition` (`en-IN` / `kn-IN` / `ml-IN`) and `speechSynthesis` (`ml-IN`) with automatic text-only fallback
+[![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Zod](https://img.shields.io/badge/Zod-Validated-3E67B1)](https://zod.dev/)
+[![CI](https://github.com/mohands0810-debug/HealSpeak/actions/workflows/ci.yml/badge.svg)](https://github.com/mohands0810-debug/HealSpeak/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0F766E.svg)](LICENSE)
 
-## Setup
+*Built for **CUREX 2026** — Clinical Communication Integrity System*
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Configure environment variables:
-   ```bash
-   cp .env.example .env
-   ```
-   - To run the full demo offline without an API key, keep `MOCK_MODE=true`.
-   - To use a live LLM, set `MOCK_MODE=false`, `LLM_PROVIDER=gemini` (or `anthropic`), `LLM_API_KEY=...`, and `LLM_MODEL=...`.
-3. Run the development server:
-   ```bash
-   npm run dev
-   ```
-4. Run unit tests for the Critical-Word Guard:
-   ```bash
-   npm run test:guard
-   ```
-
-## 6-Step Live Demo Script
-
-Open two browser tabs side-by-side: **Tab A** at `/doctor` and **Tab B** at `/patient` (same browser, synced via `BroadcastChannel`).
-
-1. **Doctor enters instruction**: In Tab A (`/doctor`), click **Load demo case** (`"Take one tablet twice daily after meals for five days. Do not take alcohol."`).
-2. **Extraction**: Click **Verify & Translate**. HealSpeak redacts PII (`lib/redact.ts`) and extracts structured fields (`dose`, `frequency_per_day`, `timing`, `duration_days`, `negations`).
-3. **Malayalam Care Card**: HealSpeak translates the instruction into simple Malayalam and runs an independent English back-translation.
-4. **Guard verifies**: The deterministic Critical-Word Guard (`lib/guard.ts`) compares original vs back-translated fields and marks the care card **Verified**. *(Optional: click **Demo: inject translation error** to see the Guard block the care card with `"Unverified - doctor review needed"`.)*
-5. **Patient answers wrongly**: In Tab B (`/patient`), view the Malayalam care card, click **Listen** for audio, and in Teach-back Question 2 (*"When should you take this medicine?"*), tap **Before meals** (`ഭക്ഷണത്തിന് മുമ്പ്`).
-6. **Doctor alerted**: Tab A (`/doctor`) immediately updates the **Clarification Needed** panel showing **Expected: After meals** vs **Patient Understood: Before meals**. *(You can also type `"chest pain"` or `"നെഞ്ചുവേദന"` in the Urgent Symptom box to trigger the deterministic Emergency escalation banner.)*
-
-## Evaluation (`/evaluate`)
-Visit `/evaluate` to run 25 synthetic test cases (20 error cases across dosage, timing, negation, duration + 5 clean controls) and inspect live computed error detection rate, false alarm rate, field preservation rate, and per-case results.
+</div>
 
 ---
-*AI-assisted build - disclosed per event rules.*
+
+## ⚠️ Clinical & Privacy Notice
+
+- **Synthetic demo data only — not medical advice.**
+- **Zero database & zero `localStorage`**: all session state lives in temporary browser memory and syncs across same-browser tabs via `BroadcastChannel`.
+- **PII Redaction**: emails, phone numbers, 12-digit IDs, and `"my name is ..."` patterns are stripped deterministically before any LLM call.
+- **Native-speaker review**: Malayalam and Kannada fixtures, teach-back prompts, and emergency terms are marked in code for native clinician review before clinical use.
+
+---
+
+## 🎯 The Problem
+
+In cross-language consultations—such as a doctor speaking **English or Kannada** and a patient who only understands **Malayalam**—raw machine translation only converts words. It never verifies whether a **dose**, **meal timing**, **duration**, or **`"do not"` prohibition** survived translation, and it never checks whether the patient actually understood.
+
+## 💡 The HealSpeak Solution
+
+HealSpeak closes the loop with **6 deterministic & AI-assisted safety layers**:
+
+```mermaid
+flowchart LR
+    P1["1. Patient Intake (ML)<br/>Voice / Text + Emergency Scan"] --> D1["2. Doctor Console (EN / KN)<br/>PII Redact + Extract Fields (A)"]
+    D1 --> T1["3. Translate (ML)<br/>+ Blind Back-Translation (EN)"]
+    T1 --> G1{"4. Critical-Word Guard<br/>(Deterministic Code)"}
+    G1 -- "Mismatch / Missing" --> B1["BLOCKED<br/>Field Diff + Re-translate / Override"]
+    G1 -- "Verified" --> C1["5. Bilingual Care Card<br/>Pictograms + Audio + Print/Share"]
+    C1 --> TB["6. Tap / Voice Teach-Back<br/>+ Noise Confidence Mode"]
+    TB -- "Mismatch / Uncertain" --> D2["Doctor Clarification Alert"]
+```
+
+---
+
+## ✨ Key Features
+
+| Module | What It Does | Route / File |
+| :--- | :--- | :--- |
+| **Patient Intake** | Malayalam voice/text symptom capture translated to English for the doctor | `/patient`, [`app/api/patient/intake/route.ts`](app/api/patient/intake/route.ts) |
+| **Privacy Shield** | Deterministic regex redaction of emails, phones, 12-digit IDs & names before LLM calls | [`lib/redact.ts`](lib/redact.ts) |
+| **Critical-Word Guard** | Independent blind back-translation + deterministic code comparator (dose, frequency, timing, duration, negations) | [`lib/guard.ts`](lib/guard.ts), [`lib/guard.test.ts`](lib/guard.test.ts) |
+| **Doctor Console** | EN/KN input, continuous mic dictation, demo error injection, Guard diff table, Clarification & Emergency panels | [`app/doctor/page.tsx`](app/doctor/page.tsx) |
+| **Bilingual Care Card** | Malayalam + English pictogram summary with Web Speech `ml-IN` read-aloud & text-only fallback | [`app/patient/page.tsx`](app/patient/page.tsx) |
+| **Printable / Caregiver Card** | Print/PDF stylesheet, Web Share / clipboard copy, and Family Member / Caregiver toggle | [`app/care-card/page.tsx`](app/care-card/page.tsx) |
+| **Noise & Confidence Mode** | Live speech confidence indicator; low-confidence prompts *"Please repeat"* in Malayalam + tap fallback | [`lib/speech.ts`](lib/speech.ts) |
+| **Emergency Keyword Guard** | Deterministic EN/KN/ML scan before any LLM call + 1-tap quick chips alerting the doctor | [`lib/emergency.ts`](lib/emergency.ts) |
+| **Live Guard Evaluation** | 25 synthetic cases (20 error + 5 control) computing error detection, false alarm & field preservation live | [`app/evaluate/page.tsx`](app/evaluate/page.tsx), [`lib/evalCases.ts`](lib/evalCases.ts) |
+| **Dark / Light Theme** | Pure black-and-white high-contrast dark mode toggle in the top navbar | [`app/globals.css`](app/globals.css) |
+
+---
+
+## 🛠️ Tech Stack
+
+- **Framework**: Next.js 15 (App Router), React 19, TypeScript
+- **Styling & Icons**: Tailwind CSS v4, `lucide-react`, `Noto Sans` / `Noto Sans Malayalam` / `Noto Sans Kannada`
+- **Validation & State**: `zod` (API + LLM JSON schema enforcement), `zustand` + `BroadcastChannel`
+- **LLM Adapter**: [`lib/llm.ts`](lib/llm.ts) supporting Gemini (`@google/genai`, default) & Anthropic (`@anthropic-ai/sdk`), with offline `MOCK_MODE`
+- **Speech**: Browser Web Speech API (`SpeechRecognition` for `en-IN` / `kn-IN` / `ml-IN`; `speechSynthesis` for `ml-IN`)
+
+---
+
+## 📂 Project Structure
+
+```text
+app/
+  page.tsx                        # Landing page & 5-step loop overview
+  doctor/page.tsx                 # Doctor console, Guard diff & Clarification panel
+  patient/page.tsx                # Patient intake, Care Card, Teach-Back & Emergency chips
+  care-card/page.tsx              # Printable / Shareable Caregiver Care Card
+  evaluate/page.tsx               # Live 25-case synthetic Guard evaluation dashboard
+  api/
+    patient/intake/route.ts       # PII redaction, emergency scan & ML -> EN summary
+    instruction/process/route.ts  # 4-call extraction/back-translation + Guard pipeline
+    teachback/questions/route.ts  # Deterministic options + Malayalam question translation
+    teachback/evaluate/route.ts   # Emergency scan + voice answer evaluation
+    eval/run/route.ts             # Live runner for 25 synthetic evaluation cases
+components/                       # Navbar, Footer, Logo, StepTracker, Toast
+lib/                              # llm, schemas, prompts, guard, redact, emergency, speech, store, mock, evalCases
+docs/ARCHITECTURE.md              # Detailed architectural decisions
+```
+
+---
+
+## 🚀 Getting Started
+
+### 1. Install dependencies
+```bash
+npm install
+```
+
+### 2. Configure environment variables
+```bash
+cp .env.example .env
+```
+
+| Variable | Description | Example |
+| :--- | :--- | :--- |
+| `LLM_PROVIDER` | `gemini` (default) or `anthropic` | `gemini` |
+| `LLM_API_KEY` | Your Gemini or Anthropic API key | *(empty in mock mode)* |
+| `LLM_MODEL` | Model identifier (never hardcoded) | `gemini-3.5-flash-lite` |
+| `MOCK_MODE` | `true` for offline deterministic fixtures, `false` for live LLM | `false` |
+
+### 3. Run locally & run tests
+```bash
+npm run dev          # Start at http://localhost:3000
+npm run test:guard   # Run Critical-Word Guard unit tests (8/8)
+npm run build        # Production build check
+```
+
+---
+
+## 🎬 6-Step Live Demo Script
+
+Open two tabs side-by-side: **Tab A** (`/patient`) and **Tab B** (`/doctor`).
+
+1. **Patient Intake (`/patient`)**: Click **ഉദാഹരണം • Load sample problem** and **ഡോക്ടർക്ക് അയക്കുക • Send Problem to Doctor**.
+2. **Doctor Instruction (`/doctor`)**: View the translated complaint, click **Load demo case**, and click **Verify & Translate**.
+3. **Inject Translation Error (`/doctor`)**: Click **Demo: inject translation error** to watch the Guard **block** the Care Card in red; click **Re-translate** to restore green **Verified**.
+4. **Care Card & Print (`/patient` → `/care-card`)**: Listen to the Malayalam card or open **പ്രിന്റ് / പങ്കിടുക • Print / Share** for the Caregiver PDF view.
+5. **Wrong Teach-Back (`/patient`)**: Tap **Before meals** (`ഭക്ഷണത്തിന് മുമ്പ്`) and observe the real-time **Clarification Needed** alert on `/doctor`.
+6. **Emergency Guard (`/patient`)**: Tap **നെഞ്ചുവേദന • Chest pain** to trigger an immediate bilingual red alert on `/doctor`.
+
+---
+
+<div align="center">
+<sub>AI-assisted build — disclosed per event rules. See <a href="docs/ARCHITECTURE.md">docs/ARCHITECTURE.md</a> for architecture details.</sub>
+</div>
