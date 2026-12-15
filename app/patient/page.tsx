@@ -517,11 +517,17 @@ export default function PatientPage() {
       if (data.emergency?.detected) {
         setEmergencyAlert(data.emergency);
         setIntakeText("");
-        showToast("error", "URGENT: Emergency symptom detected. Doctor alerted!");
+        showToast(
+          "error",
+          "അടിയന്തര ലക്ഷണം കണ്ടെത്തി! ഡോക്ടറെ അറിയിച്ചിട്ടുണ്ട്. • URGENT: Emergency symptom detected. Doctor alerted!"
+        );
       } else {
         setPatientComplaint(data.malayalamText, data.englishSummary);
         setIntakeText("");
-        showToast("success", "Problem sent to Doctor Console.");
+        showToast(
+          "success",
+          "പ്രശ്നം ഡോക്ടർക്ക് അയച്ചു. • Problem sent to Doctor."
+        );
       }
     } catch (err) {
       showToast(
@@ -540,11 +546,11 @@ export default function PatientPage() {
     >
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-teal-700">
-            Step 1 • Describe Your Problem
+          <span className="text-xs font-bold uppercase tracking-wider text-teal-700 font-malayalam">
+            ഘട്ടം 1 • Step 1: Describe Your Problem
           </span>
           <h1 className="text-xl font-bold text-slate-900 font-malayalam sm:text-2xl">
-            നിങ്ങളുടെ പ്രശ്നം പറയുക (Describe Your Problem)
+            നിങ്ങളുടെ പ്രശ്നം പറയുക • Describe Your Problem
           </h1>
         </div>
         <button
@@ -554,10 +560,10 @@ export default function PatientPage() {
               "കഴിഞ്ഞ രണ്ട് ദിവസമായി എനിക്ക് കടുത്ത പനിയും തൊണ്ടവേദനയും ഉണ്ട്."
             )
           }
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3.5 py-2 text-xs font-semibold text-teal-900 hover:bg-teal-100"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3.5 py-2 text-xs font-semibold text-teal-900 hover:bg-teal-100 font-malayalam"
         >
-          <Sparkles className="h-4 w-4 text-teal-700" aria-hidden="true" />
-          <span>Load sample problem</span>
+          <Sparkles className="h-4 w-4 text-teal-700 shrink-0" aria-hidden="true" />
+          <span>ഉദാഹരണം • Load sample problem</span>
         </button>
       </div>
 
@@ -566,7 +572,7 @@ export default function PatientPage() {
           rows={3}
           value={intakeText}
           onChange={(e) => setIntakeText(e.target.value)}
-          placeholder="നിങ്ങളുടെ ആരോഗ്യപ്രശ്നം മലയാളത്തിൽ ടൈപ്പ് ചെയ്യുക അല്ലെങ്കിൽ മൈക്ക് ഉപയോഗിക്കുക..."
+          placeholder="നിങ്ങളുടെ ആരോഗ്യപ്രശ്നം മലയാളത്തിൽ ടൈപ്പ് ചെയ്യുക... • Type your problem in Malayalam or use the mic..."
           aria-label="Describe your problem in Malayalam"
           className="w-full rounded-xl border border-slate-300 bg-white p-3.5 text-base text-slate-900 font-malayalam placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600"
         />
@@ -574,9 +580,9 @@ export default function PatientPage() {
           <button
             type="button"
             onClick={handleIntakeVoice}
-            className={`inline-flex min-h-[48px] items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold ${
+            className={`inline-flex min-h-[48px] items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold font-malayalam ${
               intakeListening
-                ? "border-red-300 bg-red-50 text-red-800"
+                ? "border-red-300 bg-red-50 text-red-800 animate-pulse"
                 : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
             }`}
           >
@@ -585,20 +591,24 @@ export default function PatientPage() {
             ) : (
               <Mic className="h-4 w-4 text-teal-700" aria-hidden="true" />
             )}
-            <span>{intakeListening ? "Listening..." : "Speak (Malayalam)"}</span>
+            <span>
+              {intakeListening
+                ? "കേൾക്കുന്നു... • Listening..."
+                : "മലയാളത്തിൽ പറയുക • Speak (Malayalam)"}
+            </span>
           </button>
 
           <button
             type="submit"
             disabled={intakeLoading || !intakeText.trim()}
-            className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-800 disabled:opacity-60"
+            className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-800 disabled:opacity-60 font-malayalam"
           >
             {intakeLoading ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             ) : (
               <Send className="h-4 w-4" aria-hidden="true" />
             )}
-            <span>Send Problem to Doctor</span>
+            <span>ഡോക്ടർക്ക് അയക്കുക • Send Problem to Doctor</span>
           </button>
         </div>
       </form>
@@ -872,9 +882,9 @@ export default function PatientPage() {
             </p>
           </div>
           {allUnderstood && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3.5 py-1.5 text-sm font-bold text-emerald-900">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3.5 py-1.5 text-sm font-bold text-emerald-900 font-malayalam">
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              Understanding verified
+              പൂർണ്ണമായി മനസ്സിലായി • Understanding verified
             </span>
           )}
         </div>
@@ -898,9 +908,9 @@ export default function PatientPage() {
                 fetchedForRef.current = "";
                 loadTeachBackQuestions();
               }}
-              className="inline-flex min-h-[40px] items-center rounded-xl border border-teal-200 bg-teal-50 px-3.5 py-1.5 text-xs font-semibold text-teal-900 hover:bg-teal-100"
+              className="inline-flex min-h-[40px] items-center rounded-xl border border-teal-200 bg-teal-50 px-3.5 py-1.5 text-xs font-semibold text-teal-900 hover:bg-teal-100 font-malayalam"
             >
-              Retry Questions
+              വീണ്ടും ശ്രമിക്കുക • Retry Questions
             </button>
           </div>
         ) : (
