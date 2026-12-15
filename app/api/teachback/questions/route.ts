@@ -142,13 +142,19 @@ export async function POST(req: Request) {
 
     if (!isMockModeEnv()) {
       try {
-        const llmRes = await callLLMJson(
-          TEACHBACK_QUESTIONS_ML_SYSTEM_PROMPT,
-          buildTeachBackQuestionsMlPrompt(
-            baseQuestions.map((q) => ({ id: q.id, textEn: q.textEn }))
-          ),
-          LLMQuestionsMlSchema
+        const timeoutPromise = new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("Teach-back translation timeout")), 6000)
         );
+        const llmRes = await Promise.race([
+          callLLMJson(
+            TEACHBACK_QUESTIONS_ML_SYSTEM_PROMPT,
+            buildTeachBackQuestionsMlPrompt(
+              baseQuestions.map((q) => ({ id: q.id, textEn: q.textEn }))
+            ),
+            LLMQuestionsMlSchema
+          ),
+          timeoutPromise,
+        ]);
         for (const q of llmRes.questions) {
           mlMap[q.id] = q.textMl;
         }

@@ -70,7 +70,7 @@ export function Navbar() {
                 <Link
                   key={href}
                   href={href}
-                  className={`inline-flex min-h-[48px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-teal-600 ${
+                  className={`inline-flex min-h-[48px] items-center gap-1 rounded-xl px-2.5 py-2 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-teal-600 sm:gap-1.5 sm:px-3.5 sm:text-sm ${
                     active
                       ? "bg-teal-700 text-white shadow-sm"
                       : "text-slate-700 hover:bg-teal-50 hover:text-teal-800"

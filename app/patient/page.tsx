@@ -90,15 +90,26 @@ export default function PatientPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ fields: fieldsOriginal }),
     })
-      .then((res) => res.json())
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "Failed to load questions");
+        }
+        return data;
+      })
       .then((data) => {
         if (!cancelled && Array.isArray(data.questions)) {
           setTeachBackQuestions(data.questions);
         }
       })
-      .catch(() => {
+      .catch((err) => {
         if (!cancelled) {
-          showToast("error", "Could not load teach-back questions.");
+          showToast(
+            "error",
+            err instanceof Error
+              ? err.message
+              : "Could not load teach-back questions."
+          );
         }
       })
       .finally(() => {
