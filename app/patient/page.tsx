@@ -245,7 +245,11 @@ export default function PatientPage() {
     recognitionRef.current = recognition;
     setActiveVoiceQ(question.id);
     recognition.onresult = async (event) => {
-      const item = event.results[0]?.[0];
+      const lastRes = event.results[event.results.length - 1];
+      if (!lastRes?.isFinal) return;
+      recognition.stop();
+
+      const item = lastRes?.[0];
       const transcriptMl = item?.transcript ?? "";
       const rawConf =
         typeof item?.confidence === "number" && item.confidence > 0
@@ -468,35 +472,55 @@ export default function PatientPage() {
 
     recognitionRef.current = recognition;
     setIntakeListening(true);
-    recognition.onresult = (event) => {
-      const item = event.results[0]?.[0];
-      const transcript = item?.transcript ?? "";
-      const rawConf =
-        typeof item?.confidence === "number" && item.confidence > 0
-          ? item.confidence
-          : transcript
-          ? 0.85
-          : 0.2;
-      recordVoiceConfidence(rawConf);
+    const baseText = intakeText.trim();
+    let finalizedText = "";
+    let lastConf = 0.85;
 
-      if (!transcript || rawConf < 0.6) {
-        showToast(
-          "error",
-          "ദയവായി വീണ്ടും പറയുക (ശബ്ദം വ്യക്തമല്ല) • Please repeat — low voice confidence."
-        );
-        return;
+    recognition.onresult = (event) => {
+      let interimText = "";
+      const startIdx = event.resultIndex ?? 0;
+      for (let i = startIdx; i < event.results.length; i++) {
+        const res = event.results[i];
+        const item = res?.[0];
+        const piece = item?.transcript ?? "";
+        if (typeof item?.confidence === "number" && item.confidence > 0) {
+          lastConf = item.confidence;
+        }
+        if (res.isFinal) {
+          finalizedText = finalizedText
+            ? `${finalizedText} ${piece.trim()}`
+            : piece.trim();
+        } else {
+          interimText += piece;
+        }
       }
-      setIntakeText(intakeText ? `${intakeText} ${transcript}` : transcript);
-      showToast(
-        "success",
-        `Malayalam voice captured (${Math.round(rawConf * 100)}% confidence).`
-      );
+      const combined = [baseText, finalizedText, interimText.trim()]
+        .filter(Boolean)
+        .join(" ");
+      setIntakeText(combined);
     };
     recognition.onerror = (event) => {
+      if (event.error === "no-speech") return;
       setIntakeListening(false);
       showToast("error", formatSpeechError(event.error));
     };
-    recognition.onend = () => setIntakeListening(false);
+    recognition.onend = () => {
+      setIntakeListening(false);
+      if (finalizedText) {
+        recordVoiceConfidence(lastConf);
+        if (lastConf < 0.6) {
+          showToast(
+            "error",
+            "ദയവായി വീണ്ടും പറയുക (ശബ്ദം വ്യക്തമല്ല) • Please repeat — low voice confidence."
+          );
+        } else {
+          showToast(
+            "success",
+            `Malayalam voice captured (${Math.round(lastConf * 100)}% confidence).`
+          );
+        }
+      }
+    };
     recognition.start();
   };
 

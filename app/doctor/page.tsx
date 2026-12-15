@@ -130,14 +130,33 @@ export default function DoctorPage() {
 
     recognitionRef.current = recognition;
     setListening(true);
+    const baseText = rawInput.trim();
+    let finalizedText = "";
+
     recognition.onresult = (event) => {
-      const transcript = event.results[0]?.[0]?.transcript ?? "";
-      if (transcript) {
-        setRawInput(rawInput ? `${rawInput} ${transcript}` : transcript);
-        showToast("success", "Voice transcript added.");
+      let interimText = "";
+      const startIdx = event.resultIndex ?? 0;
+      for (let i = startIdx; i < event.results.length; i++) {
+        const res = event.results[i];
+        const piece = res?.[0]?.transcript ?? "";
+        if (res.isFinal) {
+          finalizedText = finalizedText
+            ? `${finalizedText} ${piece.trim()}`
+            : piece.trim();
+        } else {
+          interimText += piece;
+        }
       }
+      const combined = [baseText, finalizedText, interimText.trim()]
+        .filter(Boolean)
+        .join(" ");
+      setRawInput(combined);
     };
     recognition.onerror = (event) => {
+      if (event.error === "no-speech") {
+        // Keep listening or gently inform without crashing if user paused
+        return;
+      }
       setListening(false);
       recognitionRef.current = null;
       showToast("error", formatSpeechError(event.error));
@@ -145,6 +164,9 @@ export default function DoctorPage() {
     recognition.onend = () => {
       setListening(false);
       recognitionRef.current = null;
+      if (finalizedText) {
+        showToast("success", "Voice transcript captured.");
+      }
     };
     recognition.start();
   };
@@ -391,7 +413,7 @@ export default function DoctorPage() {
                 ) : (
                   <Mic className="h-4 w-4 text-teal-700" aria-hidden="true" />
                 )}
-                <span>{listening ? "Listening..." : "Mic"}</span>
+                <span>{listening ? "Stop Mic (Listening...)" : "Mic"}</span>
               </button>
 
               <button
