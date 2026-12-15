@@ -132,17 +132,17 @@ export default function CareCardPrintPage() {
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Link
           href="/patient"
-          className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-all hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-all hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 font-malayalam"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Back to Patient</span>
+          <span>തിരികെ • Back to Patient</span>
         </Link>
 
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setCaregiverMode((v) => !v)}
-            className={`inline-flex min-h-[48px] items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition-all ${
+            className={`inline-flex min-h-[48px] items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition-all font-malayalam ${
               caregiverMode
                 ? "border-teal-600 bg-teal-50 text-teal-900 dark:bg-teal-950 dark:text-teal-200"
                 : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
@@ -151,27 +151,27 @@ export default function CareCardPrintPage() {
             <Users className="h-4 w-4 text-teal-700 dark:text-teal-400" aria-hidden="true" />
             <span>
               {caregiverMode
-                ? "Caregiver View: ON"
-                : "For Family Member / Caregiver"}
+                ? "കുടുംബാംഗത്തിനുള്ളത്: ഓൺ • Caregiver View: ON"
+                : "കുടുംബാംഗത്തിന് • For Family Member"}
             </span>
           </button>
 
           <button
             type="button"
             onClick={handleShare}
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-4 py-2 text-sm font-semibold text-teal-900 transition-all hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950 dark:text-teal-200"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-4 py-2 text-sm font-semibold text-teal-900 transition-all hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950 dark:text-teal-200 font-malayalam"
           >
             <Share2 className="h-4 w-4" aria-hidden="true" />
-            <span>Share / Copy</span>
+            <span>പങ്കിടുക • Share / Copy</span>
           </button>
 
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-teal-700 px-5 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-teal-800"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-teal-700 px-5 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-teal-800 font-malayalam"
           >
             <Printer className="h-4 w-4" aria-hidden="true" />
-            <span>Print / Save PDF</span>
+            <span>പ്രിന്റ് / PDF • Print / Save PDF</span>
           </button>
         </div>
       </div>

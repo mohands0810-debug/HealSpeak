@@ -306,7 +306,7 @@ export default function PatientPage() {
           });
           showToast(
             data.result.status === "understood" ? "success" : "info",
-            `Voice recorded: "${transcriptMl}"`
+            `ശബ്ദം രേഖപ്പെടുത്തി • Voice recorded: "${transcriptMl}"`
           );
         }
       } catch {
@@ -717,10 +717,10 @@ export default function PatientPage() {
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/care-card"
-              className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm font-semibold text-teal-900 transition-all duration-150 hover:-translate-y-0.5 hover:bg-teal-100 focus:outline-none focus:ring-2 focus:ring-teal-600 dark:border-teal-800 dark:bg-teal-950 dark:text-teal-200"
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm font-semibold text-teal-900 transition-all duration-150 hover:-translate-y-0.5 hover:bg-teal-100 focus:outline-none focus:ring-2 focus:ring-teal-600 dark:border-teal-800 dark:bg-teal-950 dark:text-teal-200 font-malayalam"
             >
-              <Printer className="h-4 w-4" aria-hidden="true" />
-              <span>Print / Share</span>
+              <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>പ്രിന്റ് / പങ്കിടുക • Print / Share</span>
             </Link>
             <button
               type="button"
@@ -1003,10 +1003,10 @@ export default function PatientPage() {
                     >
                       <span className="font-malayalam">
                         {recorded.status === "understood"
-                          ? "ശരിയാണ് (UNDERSTOOD)"
+                          ? "ശരിയാണ് • Correct (UNDERSTOOD)"
                           : recorded.status === "mismatch"
-                          ? "പൊരുത്തക്കേട് — ഡോക്ടറെ അറിയിച്ചിട്ടുണ്ട് (MISMATCH)"
-                          : "വ്യക്തമല്ല — ഡോക്ടറെ അറിയിച്ചിട്ടുണ്ട് (UNCERTAIN)"}
+                          ? "പൊരുത്തക്കേട് — ഡോക്ടറെ അറിയിച്ചിട്ടുണ്ട് • Mismatch — Doctor notified"
+                          : "വ്യക്തമല്ല — ഡോക്ടറെ അറിയിച്ചിട്ടുണ്ട് • Uncertain — Doctor notified"}
                         : {recorded.understood}
                       </span>
                       <button
