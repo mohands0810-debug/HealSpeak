@@ -15,6 +15,8 @@
 
 *Built for **CUREX 2026** — Clinical Communication Integrity System*
 
+[Architecture](#-the-healspeak-solution) · [Features](#-key-features) · [Screenshots](#-screenshots) · [Tech Stack](#️-tech-stack) · [Getting Started](#-getting-started)
+
 </div>
 
 ---
@@ -63,6 +65,16 @@ flowchart LR
 | **Emergency Keyword Guard** | Deterministic EN/KN/ML scan before any LLM call + 1-tap quick chips alerting the doctor | [`lib/emergency.ts`](lib/emergency.ts) |
 | **Live Guard Evaluation** | 25 synthetic cases (20 error + 5 control) computing error detection, false alarm & field preservation live | [`app/evaluate/page.tsx`](app/evaluate/page.tsx), [`lib/evalCases.ts`](lib/evalCases.ts) |
 | **Dark / Light Theme** | Pure black-and-white high-contrast dark mode toggle in the top navbar | [`app/globals.css`](app/globals.css) |
+
+---
+
+## 📸 Screenshots
+
+| Landing Page | Doctor Console & Guard |
+| :---: | :---: |
+| ![HealSpeak Landing](docs/screenshots/landing.png) | ![Doctor Console](docs/screenshots/doctor.png) |
+| **Patient Intake & Care View** | **Live Synthetic Guard Evaluation** |
+| ![Patient View](docs/screenshots/patient.png) | ![Evaluation Dashboard](docs/screenshots/evaluate.png) |
 
 ---
 
@@ -126,19 +138,14 @@ npm run build        # Production build check
 
 ---
 
-## 🎬 6-Step Live Demo Script
+## 🧪 Verification & Safety Guarantees
 
-Open two tabs side-by-side: **Tab A** (`/patient`) and **Tab B** (`/doctor`).
-
-1. **Patient Intake (`/patient`)**: Click **ഉദാഹരണം • Load sample problem** and **ഡോക്ടർക്ക് അയക്കുക • Send Problem to Doctor**.
-2. **Doctor Instruction (`/doctor`)**: View the translated complaint, click **Load demo case**, and click **Verify & Translate**.
-3. **Inject Translation Error (`/doctor`)**: Click **Demo: inject translation error** to watch the Guard **block** the Care Card in red; click **Re-translate** to restore green **Verified**.
-4. **Care Card & Print (`/patient` → `/care-card`)**: Listen to the Malayalam card or open **പ്രിന്റ് / പങ്കിടുക • Print / Share** for the Caregiver PDF view.
-5. **Wrong Teach-Back (`/patient`)**: Tap **Before meals** (`ഭക്ഷണത്തിന് മുമ്പ്`) and observe the real-time **Clarification Needed** alert on `/doctor`.
-6. **Emergency Guard (`/patient`)**: Tap **നെഞ്ചുവേദന • Chest pain** to trigger an immediate bilingual red alert on `/doctor`.
+- **Type Safety**: Strict TypeScript (`npx tsc --noEmit`) + Zod runtime validation on all API routes and LLM outputs.
+- **Deterministic Safety Unit Tests**: `npm run test:guard` verifies dose matching, Kannada unit normalization, missing timing, dropped negations, duration mismatches, and informational warnings.
+- **Continuous Integration**: [GitHub Actions CI](.github/workflows/ci.yml) runs typecheck, unit tests, and production build on every push to `main`.
 
 ---
 
 <div align="center">
-<sub>AI-assisted build — disclosed per event rules. See <a href="docs/ARCHITECTURE.md">docs/ARCHITECTURE.md</a> for architecture details.</sub>
+<sub>AI-assisted build — disclosed per event rules. See <a href="docs/ARCHITECTURE.md">docs/ARCHITECTURE.md</a> and <a href="CONTRIBUTING.md">CONTRIBUTING.md</a>.</sub>
 </div>
